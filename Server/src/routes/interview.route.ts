@@ -11,10 +11,10 @@ import { authMiddleware } from "../middlewares/auth.middleware";
 
 const router = Router();
 
-router.post('/', createInterview);
-router.get('/', getAllInterviews);
-router.get('/:id', getInterview);
-router.delete('/:id', deleteInterview);
+router.post('/', authMiddleware, createInterview);
+router.get('/', authMiddleware, getAllInterviews);
+router.get('/:id', authMiddleware, getInterview);
+router.delete('/:id', authMiddleware, deleteInterview);
 
 // Generate AI Questions for an Interview
 router.post("/generate/:interviewId", authMiddleware, generateQuestions);

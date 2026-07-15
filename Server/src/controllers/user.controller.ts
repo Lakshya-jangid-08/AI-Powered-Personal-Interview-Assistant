@@ -63,8 +63,8 @@ export const registerUser = async (req: Request, res: Response) => {
     });
 
     const token = generateToken(user._id.toString());
+    console.log("token : ", token);
     res.cookie("token", token, cookieOptions);
-
     return res.status(201).json({
       success: true,
       message: "Registration successful",

@@ -1,19 +1,28 @@
 import { Schema, model, Types } from "mongoose";
 
+export interface IEvaluation {
+    technicalScore: number;
+    correctnessScore: number;
+    overallScore: number;
+    strengths: string[];
+    weaknesses: string[];
+    feedback: string;
+    expectedAnswer: string;
+}
+
 export interface IQuestion {
-  interviewId: Types.ObjectId;
-  category: string; // DSA, Core, Aptitude, HR, Communication
-  topic: string; // Graph, DBMS, OS, Arrays...
-  difficulty: "Easy" | "Medium" | "Hard";
-  question: string;
-  expectedAnswer: string;
-  userAnswer: string;
-  score: number; // 0 - 100
-  aiFeedback: string;
-  strengths: string[];
-  improvements: string[];
-  timeTaken: number; // seconds
-  skipped: boolean;
+    interviewId: Types.ObjectId;
+    category: string;
+    topic: string;
+    difficulty: "Easy" | "Medium" | "Hard";
+    question: string;
+    userAnswer: string;
+    evaluation: IEvaluation;
+    timeTaken: number;
+    skipped: boolean;
+    isAnswered: boolean;
+    aiModel: string;
+    evaluatedAt?: Date;
 }
 
 const questionSchema = new Schema<IQuestion>({
@@ -44,46 +53,65 @@ const questionSchema = new Schema<IQuestion>({
       required: true,
     },
 
-    expectedAnswer: {
-      type: String,
-      default: "",
-    },
-
     userAnswer: {
       type: String,
       default: "",
     },
 
-    score: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 100,
+    evaluation: {
+        technicalScore: {
+            type: Number,
+            default: 0,
+        },
+
+        correctnessScore: {
+            type: Number,
+            default: 0,
+        },
+
+        overallScore: {
+            type: Number,
+            default: 0,
+        },
+
+        strengths: {
+            type: [String],
+            default: [],
+        },
+
+        weaknesses: {
+            type: [String],
+            default: [],
+        },
+
+        feedback: {
+            type: String,
+            default: "",
+        },
+
+        expectedAnswer: {
+            type: String,
+            default: "",
+        },
     },
 
-    aiFeedback: {
-      type: String,
-      default: "",
+    timeTaken: { 
+      type: Number, 
+      default: 0, 
     },
 
-    strengths: {
-      type: [String],
-      default: [],
+    isAnswered: {
+        type: Boolean,
+        default: false,
     },
 
-    improvements: {
-      type: [String],
-      default: [],
+    aiModel: {
+        type: String,
+        default: "llama-3.3-70b-versatile",
     },
 
-    timeTaken: {
-      type: Number,
-      default: 0,
-    },
-
-    skipped: {
-      type: Boolean,
-      default: false,
+    evaluatedAt: {
+        type: Date,
     },
   }, {timestamps: true}
 );

@@ -1,5 +1,6 @@
 import { type Request, type Response } from "express";
 import { QuestionModel } from "../models/question.model";
+import { evaluateAnswer } from "../services/ai.service";
 
 export const getQuestion = async (req: Request, res: Response) => {
   try {
@@ -71,7 +72,18 @@ export const submitAnswer = async (req: Request, res: Response) => {
       });
     }
 
+    const evaluation = await evaluateAnswer({
+        question: question.question,
+        candidateAnswer: answer,
+        topic: question.topic,
+        difficulty: question.difficulty,
+    });
+
     question.userAnswer = answer;
+    question.evaluation = evaluation;
+    question.isAnswered = true;
+    question.evaluatedAt = new Date();
+
     await question.save();
 
     return res.status(200).json({

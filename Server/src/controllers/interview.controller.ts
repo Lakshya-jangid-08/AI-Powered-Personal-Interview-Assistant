@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { InterviewModel } from "../models/interview.model";
 import { QuestionModel } from "../models/question.model";
+import { generateInterviewQuestions } from "../services/ai.service";
 
 export const createInterview = async (req: Request, res: Response) => {
   try {
@@ -157,31 +158,20 @@ export const generateQuestions = async (req: Request, res: Response) => {
       });
     }
 
-    const dummyQuestions = [
-      {
-        interviewId,
-        category: "DSA",
-        topic: "Array",
-        difficulty: "Easy",
-        question: "What is Kadane's Algorithm?",
-      },
-      {
-        interviewId,
-        category: "Core",
-        topic: "DBMS",
-        difficulty: "Medium",
-        question: "Explain Normalization.",
-      },
-      {
-        interviewId,
-        category: "Core",
-        topic: "OS",
-        difficulty: "Medium",
-        question: "What is a Deadlock?",
-      },
-    ];
+    const generatedQuestions = await generateInterviewQuestions({
+        role: interview.role,
+        interviewType: interview.interviewType,
+        difficulty: interview.difficulty,
+        experienceLevel: interview.experienceLevel,
+        totalQuestions: interview.totalQuestions,
+    });
 
-    const questions = await QuestionModel.insertMany(dummyQuestions);
+    const questions = await QuestionModel.insertMany(
+      generatedQuestions.map((q) => ({
+          interviewId,
+          ...q,
+      }))
+    );
 
     interview.status = "In Progress";
     await interview.save();
@@ -189,9 +179,11 @@ export const generateQuestions = async (req: Request, res: Response) => {
     return res.status(201).json({
       success: true,
       message: "Questions generated successfully",
-      data: {
-        questions,
-      },
+      data:{
+          interviewId,
+          totalQuestions: questions.length,
+          questions,
+      }
     });
   } catch (error) {
     console.error(error);
