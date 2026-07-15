@@ -1,0 +1,22 @@
+import { Router } from "express";
+import {
+  registerUser,
+  loginUser,
+  logOutUser,
+  getUser,
+  editUser,
+} from "../controllers/user.controller";
+import { authMiddleware } from "../middlewares/auth.middleware";
+
+const router = Router();
+
+// Authentication
+router.post("/register", registerUser);
+router.post("/login", loginUser);
+router.post("/logout", authMiddleware, logOutUser);
+
+// Current User
+router.get("/me", authMiddleware, getUser);
+router.put("/me", authMiddleware, editUser);
+
+export default router;
