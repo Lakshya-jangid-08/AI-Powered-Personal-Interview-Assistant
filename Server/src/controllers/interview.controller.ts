@@ -167,8 +167,9 @@ export const generateQuestions = async (req: Request, res: Response) => {
     });
 
     const questions = await QuestionModel.insertMany(
-      generatedQuestions.map((q) => ({
+      generatedQuestions.map((q, idx) => ({
           interviewId,
+          order : idx + 1,
           ...q,
       }))
     );

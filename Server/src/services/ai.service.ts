@@ -236,3 +236,68 @@ export const evaluateAnswer = async ({
 
   return EvaluationSchema.parse(parsed);
 };
+
+interface InterviewSummaryProps {
+    stats:any;
+    questions:any[];
+}
+
+export const generateInterviewSummary = async ({
+    stats,
+    questions,
+}: InterviewSummaryProps) => {
+
+    const prompt = `
+      You are a Senior Engineering Manager.
+
+      Interview Statistics
+
+      ${JSON.stringify(stats)}
+
+      Questions
+
+      ${JSON.stringify(questions)}
+
+      Generate
+
+      1. Overall Summary
+      2. Strengths
+      3. Weaknesses
+      4. Learning Roadmap
+      5. Next Interview Recommendation
+
+      Return ONLY JSON.
+
+      {
+      "summary":"",
+
+      "strengths":[],
+
+      "weaknesses":[],
+
+      "roadmap":[],
+
+      "recommendation":""
+      }
+      `;
+
+    const response =
+        await groq.chat.completions.create({
+            model:"llama-3.3-70b-versatile",
+            temperature:0.3,
+            messages:[{
+                    role:"system",
+                    content:
+                    "You are an expert Interview Coach."
+                },{
+                    role:"user",
+                    content:prompt
+                }]
+        });
+
+    const content = response.choices[0].message.content;
+    if(!content){
+        throw new Error("No AI response.");
+    }
+    return JSON.parse(content);
+}

@@ -1,6 +1,7 @@
 import { type Request, type Response } from "express";
 import { QuestionModel } from "../models/question.model";
 import { evaluateAnswer } from "../services/ai.service";
+import { calculateRatingChange, updateSkill } from "../services/skill.service";
 
 export const getQuestion = async (req: Request, res: Response) => {
   try {
@@ -79,12 +80,25 @@ export const submitAnswer = async (req: Request, res: Response) => {
         difficulty: question.difficulty,
     });
 
+    
     question.userAnswer = answer;
     question.evaluation = evaluation;
     question.isAnswered = true;
     question.evaluatedAt = new Date();
-
+    
     await question.save();
+
+    await updateSkill({
+        userId: req.user.id,
+        category: question.category.toLowerCase() as
+            | "dsa"
+            | "core"
+            | "aptitude"
+            | "communication",
+        topic: question.topic,
+        overallScore: evaluation.overallScore,
+        difficulty: question.difficulty,
+    });
 
     return res.status(200).json({
       success: true,

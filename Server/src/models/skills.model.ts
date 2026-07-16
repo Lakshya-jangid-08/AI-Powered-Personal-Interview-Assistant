@@ -1,8 +1,15 @@
 import { Schema, model, Types } from "mongoose";
 
+interface ITopicSkill {
+    rating: number;
+    interviews: number;
+    averageScore: number;
+    highestScore: number;
+}
+
 interface SkillSection {
-  overall: number;
-  topics: Map<string, number>;
+  overall: ITopicSkill;
+  topics: Map<string, ITopicSkill>;
 }
 
 export interface ISkill {
@@ -14,15 +21,38 @@ export interface ISkill {
   communication: SkillSection;
 }
 
+const topicSkillSchema = new Schema({
+        rating: {
+            type: Number,
+            default: null, // null until placement interview
+        },
+
+        interviews: {
+            type: Number,
+            default: 0,
+        },
+
+        averageScore: {
+            type: Number,
+            default: 0,
+        },
+
+        highestScore: {
+            type: Number,
+            default: 0,
+        },
+    }, { _id: false }
+);
+
 const skillSectionSchema = new Schema<SkillSection>({
     overall: {
-      type: Number,
-      default: 0,
+      type: topicSkillSchema,
+      default: () => ({}),
     },
 
     topics: {
       type: Map,
-      of: Number,
+      of: topicSkillSchema,
       default: {},
     },
   },{_id: false}

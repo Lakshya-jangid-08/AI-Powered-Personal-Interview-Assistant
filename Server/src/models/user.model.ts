@@ -4,7 +4,8 @@ interface IUser {
   name: string;
   email: string;
   password: string;
-  streak : Number;
+  streak : number;
+  rating : number;
   interviewList: Types.ObjectId[];
 }
 
@@ -25,6 +26,10 @@ const userSchema = new Schema<IUser>({
     streak : {
       type : Number,
       default : 0
+    },
+    rating : {
+      type : Number,
+      default : 1000
     },
     interviewList: [
       {
