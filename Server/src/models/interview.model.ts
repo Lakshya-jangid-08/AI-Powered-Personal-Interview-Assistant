@@ -12,8 +12,11 @@ export interface IInterview {
   duration: number; // minutes
   overallScore: number;
   categoryScores: Map<string, number>;
+  technicalScore: number;
+  communicationScore: number;
+  problemSolvingScore: number;
   status: "Pending" | "In Progress" | "Completed";
-  aiFeedback: string;
+  summary: string;
   strengths: string[];
   weaknesses: string[];
   recommendations: string[];
@@ -82,13 +85,28 @@ const interviewSchema = new Schema<IInterview>({
       default: {},
     },
 
+    technicalScore: {
+      type: Number,
+      default: 0,
+    },
+
+    communicationScore: {
+      type: Number,
+      default: 0,
+    },
+
+    problemSolvingScore: {
+      type: Number,
+      default: 0,
+    },
+
     status: {
       type: String,
       enum: ["Pending", "In Progress", "Completed"],
       default: "Pending",
     },
 
-    aiFeedback: {
+    summary: {
       type: String,
       default: "",
     },

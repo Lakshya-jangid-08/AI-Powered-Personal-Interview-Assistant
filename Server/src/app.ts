@@ -14,14 +14,36 @@ connectDB();
 
 app.use(
   cors({
-    origin: `${process.env.FRONTEND_URL}`,
+    origin: `${process.env.FRONTEND_URL || "http://localhost:5173"}`,
     credentials: true,
   })
 );
 
+import { Request, Response, NextFunction } from "express";
+
+export const requestLogger = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  console.log("\n========== Incoming Request ==========");
+  console.log("Time      :", new Date().toLocaleString());
+  // console.log("Method    :", req.method);
+  console.log("URL       :", req.originalUrl);
+  // console.log("IP        :", req.ip);
+  // console.log("Headers   :", req.headers);
+  // console.log("Query     :", req.query);
+  // console.log("Params    :", req.params);
+  // console.log("Body      :", req.body);
+  // console.log("======================================\n");
+
+  next();
+};
+
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// app.use(requestLogger);
 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/interview", interviewRoutes);

@@ -6,6 +6,7 @@ export interface IEvaluation {
   correctnessScore: number;
   strengths: string[];
   weaknesses: string[];
+  improvements: string[];
   feedback: string;
   expectedAnswer: string;
 }
@@ -45,6 +46,10 @@ const evaluationSchema = new Schema<IEvaluation>({
       default: [],
     },
     weaknesses: {
+      type: [String],
+      default: [],
+    },
+    improvements: {
       type: [String],
       default: [],
     },
