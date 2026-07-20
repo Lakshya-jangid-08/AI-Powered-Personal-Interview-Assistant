@@ -9,18 +9,22 @@ import {
     completeInterview,
     getInterviewFeedback
 } from "../controllers/interview.controller";
+import {
+  interviewLimiter,
+  aiLimiter,
+} from "../middlewares/rateLimit.middleware";
 import { authMiddleware } from "../middlewares/auth.middleware";
 
 const router = Router();
 
-router.post('/', authMiddleware, createInterview);
+router.post('/', interviewLimiter, authMiddleware, createInterview);
 router.get('/', authMiddleware, getAllInterviews);
 router.get('/:id', authMiddleware, getInterview);
 router.delete('/:id', authMiddleware, deleteInterview);
-router.put('/:interviewId/complete', authMiddleware, completeInterview);
+router.put('/:interviewId/complete', aiLimiter, authMiddleware, completeInterview);
 
 // Generate AI Questions for an Interview
-router.post("/generate/:interviewId", authMiddleware, generateQuestions);
+router.post("/generate/:interviewId", aiLimiter, authMiddleware, generateQuestions);
 
 // Get all questions of an interview
 router.get("/interview/:interviewId", authMiddleware, getInterviewQuestions);

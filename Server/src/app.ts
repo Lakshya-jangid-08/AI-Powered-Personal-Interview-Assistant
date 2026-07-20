@@ -22,6 +22,7 @@ app.use(
 );
 
 import { Request, Response, NextFunction } from "express";
+import { apiLimiter } from "./middlewares/rateLimit.middleware";
 
 export const requestLogger = (
   req: Request,
@@ -42,11 +43,13 @@ export const requestLogger = (
   next();
 };
 
+
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 // app.use(requestLogger);
 
+app.use("/api/v1/", apiLimiter); 
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/interview", interviewRoutes);
 app.use("/api/v1/question", questionRoutes);
