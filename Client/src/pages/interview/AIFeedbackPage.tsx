@@ -42,6 +42,7 @@ export function AIFeedbackPage() {
       {
         overallScore: 0,
         technicalScore: 0,
+        correctnessScore: 0,
         communicationScore: 0,
         problemSolvingScore: 0,
         strengths: [] as string[],
