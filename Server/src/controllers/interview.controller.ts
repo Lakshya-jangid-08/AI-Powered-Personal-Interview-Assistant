@@ -2,6 +2,9 @@ import { Request, Response } from "express";
 import { InterviewModel } from "../models/interview.model";
 import { QuestionModel } from "../models/question.model";
 import { evaluateCompletedInterview, generateInterviewQuestions } from "../services/ai.service";
+import { UserModel } from "../models/user.model";
+import { calculateCategoryScores } from "../utils/calculateCategoryScores";
+import { getRatingChange } from "../utils/rating";
 
 export const createInterview = async (req: Request, res: Response) => {
   try {
@@ -292,35 +295,8 @@ export const completeInterview = async (req: Request, res: Response) => {
 
     const summary = evaluation.overallSummary;
     
-    const categoryMap: Record<
-        string,
-        { total: number; count: number }
-    > = {};
+    const categoryScores = calculateCategoryScores(questions);
 
-    for (const question of questions) {
-        if (!question.evaluation) continue;
-
-        if (!categoryMap[question.category]) {
-            categoryMap[question.category] = {
-                total: 0,
-                count: 0,
-            };
-        }
-
-        categoryMap[question.category].total +=
-            question.evaluation.overallScore;
-
-        categoryMap[question.category].count++;
-    }
-
-    const categoryScores: Record<string, number> = {};
-
-    for (const category in categoryMap) {
-        categoryScores[category] = Math.round(
-            categoryMap[category].total /
-                categoryMap[category].count
-        );
-    }
     interview.categoryScores = new Map(
       Object.entries(categoryScores)
     );
@@ -346,6 +322,14 @@ export const completeInterview = async (req: Request, res: Response) => {
     }
     interview.completedQuestions = questions.filter(q => q.isAnswered).length;
     console.log("Interview evaluation completed. Saving interview data.");
+
+    const ratingChange = getRatingChange(interview.overallScore);
+    await UserModel.findByIdAndUpdate(req.user.id, {
+      $inc: {
+        rating: ratingChange,
+      },
+    });
+
     await interview.save();
 
     return res.status(200).json({
