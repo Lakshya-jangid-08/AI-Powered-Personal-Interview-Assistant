@@ -1,11 +1,12 @@
 import { type Request, type Response, type NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { updateUserStreak } from "../utils/updateStreak";
 
 interface JwtPayload {
   id: string;
 }
 
-export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+export const authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const token = req.cookies?.token;
 
@@ -27,7 +28,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
     req.user = {
       id: decoded.id,
     };
-
+    await updateUserStreak(decoded.id); // Update the user's streak on each request
     next();
   } catch (error) {
     console.error("Auth Middleware Error:", error);

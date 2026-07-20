@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useInterviews } from './useInterviews';
 import type { AnalyticsData } from '@/types';
+import { useAuth } from '@/context/AuthContext';
 
 const fallback: AnalyticsData = {
   summary: {
@@ -20,6 +21,7 @@ const fallback: AnalyticsData = {
 
 export function useAnalytics() {
   const interviewsQuery = useInterviews();
+  const { user } = useAuth();
 
   const data = useMemo<AnalyticsData>(() => {
     const interviews = interviewsQuery.data ?? [];
@@ -81,7 +83,7 @@ export function useAnalytics() {
         interviewCount: interviews.length,
         successRate,
         completionRate,
-        activeStreak: Math.max(...interviews.map((interview) => interview.completedQuestions ?? 0), 0),
+        activeStreak: user?.streak ?? 0,
         totalQuestionsAnswered,
       },
       monthlyProgress,
@@ -93,7 +95,7 @@ export function useAnalytics() {
         value: interview.overallScore ?? 0,
       })),
     };
-  }, [interviewsQuery.data]);
+  }, [interviewsQuery.data, user?.streak]);
 
   return {
     ...interviewsQuery,

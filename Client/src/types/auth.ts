@@ -4,7 +4,7 @@ export interface User {
   email: string;
   streak?: number;
   rating?: number;
-  interviewList?: string[];
+  lastActiveDate?: Date;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -28,4 +28,5 @@ export interface ProfileUpdatePayload {
   name: string;
   email?: string;
   password?: string;
+  lastActiveDate?: Date;
 }

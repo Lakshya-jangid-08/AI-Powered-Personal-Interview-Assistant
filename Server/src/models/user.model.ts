@@ -6,7 +6,7 @@ interface IUser {
   password: string;
   streak : number;
   rating : number;
-  interviewList: Types.ObjectId[];
+  lastActiveDate: Date;
 }
 
 const userSchema = new Schema<IUser>({
@@ -31,12 +31,9 @@ const userSchema = new Schema<IUser>({
       type : Number,
       default : 1000
     },
-    interviewList: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Interview",
-      },
-    ],
+    lastActiveDate: {
+        type: Date
+    }
   }, {timestamps: true,}
 );
 
