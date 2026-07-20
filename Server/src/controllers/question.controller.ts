@@ -63,7 +63,6 @@ export const submitAnswer = async (req: Request, res: Response) => {
     const question = await QuestionModel.findById(
       req.params.questionId
     );
-    console.log(" question:", question?._id, "Answer:", answer);
     if (!question) {
       return res.status(404).json({
         success: false,
@@ -74,7 +73,6 @@ export const submitAnswer = async (req: Request, res: Response) => {
     question.userAnswer = answer;
     question.isAnswered = true;
     await question.save();
-    console.log("answer has been submitted for question:", question._id);
     
     return res.status(200).json({
       success: true,

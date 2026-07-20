@@ -31,16 +31,13 @@ export function InterviewSessionPage() {
 
   const lastSavedAnswer = useRef("");
   useEffect(() => {
-      console.log("auto save effect triggered for question:", currentQuestion?._id, "debouncedAnswer:", debouncedAnswer);
       if (!currentQuestion) return;
       if (!debouncedAnswer.trim()) return;
 
       if (lastSavedAnswer.current === debouncedAnswer) {
-        console.log("skiped");
         return;
       }
 
-      console.log("saving answer for question:", currentQuestion._id, "debouncedAnswer:", debouncedAnswer);
       lastSavedAnswer.current = debouncedAnswer;
 
       saveAnswerMutation.mutate({

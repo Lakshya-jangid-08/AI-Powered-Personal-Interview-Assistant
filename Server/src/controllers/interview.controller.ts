@@ -149,7 +149,6 @@ export const generateQuestions = async (req: Request, res: Response) => {
         message: "Interview not found",
       });
     }
-    console.log("1");
     const existingQuestions = await QuestionModel.countDocuments({
       interviewId,
     });
@@ -161,7 +160,6 @@ export const generateQuestions = async (req: Request, res: Response) => {
       });
     }
     
-    console.log("2");
     const generatedQuestions = await generateInterviewQuestions({
       role: interview.role,
       interviewType: interview.interviewType,
@@ -170,7 +168,6 @@ export const generateQuestions = async (req: Request, res: Response) => {
       totalQuestions: interview.totalQuestions,
     });
     
-    console.log("3");
     const questions = await QuestionModel.insertMany(
       generatedQuestions.map((q, idx) => ({
           interviewId,
@@ -181,7 +178,6 @@ export const generateQuestions = async (req: Request, res: Response) => {
 
     interview.status = "In Progress";
     await interview.save();
-    console.log("2");
     return res.status(201).json({
       success: true,
       message: "Questions generated successfully",
@@ -229,7 +225,6 @@ export const getInterviewQuestions = async (req: Request, res: Response) => {
 export const completeInterview = async (req: Request, res: Response) => {
   try {
     const { interviewId } = req.params;
-    console.log("Completing interview with ID:", interviewId);
     const interview = await InterviewModel.findOne({
       _id: interviewId,
       userId: req.user.id,
@@ -253,7 +248,6 @@ export const completeInterview = async (req: Request, res: Response) => {
         message: "All questions must be answered or skipped before completing the interview",
       });
     }
-    console.log("question sends for evaluation to our  AI");
     const evaluation = await evaluateCompletedInterview({
         role: interview.role,
         interviewType: interview.interviewType,
@@ -266,7 +260,6 @@ export const completeInterview = async (req: Request, res: Response) => {
             difficulty: q.difficulty,
         })),
     });
-    console.log("Evaluation received from AI:", evaluation);
     for (const questionEvaluation of evaluation.questionEvaluations) {
         const question = questions[questionEvaluation.questionIndex - 1];
         if (!question) continue;
@@ -321,7 +314,6 @@ export const completeInterview = async (req: Request, res: Response) => {
         );
     }
     interview.completedQuestions = questions.filter(q => q.isAnswered).length;
-    console.log("Interview evaluation completed. Saving interview data.");
 
     const ratingChange = getRatingChange(interview.overallScore);
     await UserModel.findByIdAndUpdate(req.user.id, {
@@ -360,9 +352,6 @@ export const getInterviewFeedback = async (req : Request, res : Response) => {
           message : "Doesnot find interview"
         });
       }
-
-      console.log("");
-      console.log(interview);
 
       return res.send(200).json({
         success : true,

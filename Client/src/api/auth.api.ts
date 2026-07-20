@@ -4,7 +4,6 @@ import type { ApiResponse, AuthCredentials, AuthResponse, ProfileUpdatePayload, 
 export const authApi = {
   async login(payload: AuthCredentials) {
     const { data } = await http.post<ApiResponse<{ user: User }>>('/users/login', payload);
-    console.log(data);
     return { message: data.message, user: data.data.user } satisfies AuthResponse;
   },
   async register(payload: RegisterPayload) {

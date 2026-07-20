@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 dotenv.config();
-
+console.log(process.env.GROQ_API_KEY);
 import app from './app'
 import http from 'http'
 import { connectDB } from "./config/db";

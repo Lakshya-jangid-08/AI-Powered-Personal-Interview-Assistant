@@ -186,9 +186,5 @@ export const evaluateCompletedInterview = async ({
 
   const content = response.choices[0].message.content;
 
-  console.log("========== RAW AI RESPONSE ==========");
-  console.log(content);
-  console.log("====================================");
-
   return parseJson(content, InterviewEvaluationSchema);
 };
