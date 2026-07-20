@@ -1,9 +1,12 @@
 export interface AnalyticsSummary {
   averageScore: number;
+  highestScore: number;
   interviewCount: number;
+  completedInterviews: number;
   successRate: number;
   completionRate: number;
   activeStreak: number;
+  rating: number;
   totalQuestionsAnswered: number;
 }
 

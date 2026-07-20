@@ -9,6 +9,8 @@ import healthRoutes from './routes/health.route'
 import userRoutes from './routes/user.route'
 import interviewRoutes from './routes/interview.route'
 import questionRoutes from './routes/question.route'
+import analyticsRoutes from './routes/analytics.route'
+
 const app = express();
 connectDB();
 
@@ -49,5 +51,6 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/interview", interviewRoutes);
 app.use("/api/v1/question", questionRoutes);
 app.use("/api/v1/health", healthRoutes);
+app.use("/api/v1/analytics", analyticsRoutes);
 
 export default app;
