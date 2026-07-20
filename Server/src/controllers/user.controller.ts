@@ -3,9 +3,23 @@ import { type Request, type Response } from "express";
 import { UserModel } from "../models/user.model";
 import { generateToken } from "../utils/genToken";
 import { cookieOptions } from "../utils/cookieOptions";
+import { getRedisClient } from "../config/redis";
 
 export const getUser = async (req: Request, res: Response) => {
   try {
+    const redis = getRedisClient();
+    const cacheKey = `user:${req.user.id}`;
+    const cachedUser = await redis.get(cacheKey);
+    if (cachedUser) {
+      return res.status(200).json({
+        success: true,
+        message: "User fetched successfully (from cache)",
+        data: {
+          user: JSON.parse(cachedUser),
+        },
+      });
+    }
+
     const user = await UserModel.findById(req.user.id).select("-password");
 
     if (!user) {
@@ -14,6 +28,9 @@ export const getUser = async (req: Request, res: Response) => {
         message: "User not found",
       });
     }
+
+    // Cache the user data for 15 minutes
+    await redis.setEx(cacheKey, 60 * 15, JSON.stringify(user));
 
     return res.status(200).json({
       success: true,
@@ -145,6 +162,11 @@ export const logOutUser = async (req: Request, res: Response) => {
 export const editUser = async (req: Request, res: Response) => {
   const { name, email, password} = req.body;
   try {
+    
+    const redis = getRedisClient();
+    const cacheKey = `user:${req.user.id}`;
+    await redis.del(cacheKey); // Invalidate the cache for this user
+
     let user = await UserModel.findById(req.user.id);
     if (!user) {
       return res.status(400).json({ message: "User not Found" });

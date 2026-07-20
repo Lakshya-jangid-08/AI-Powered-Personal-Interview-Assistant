@@ -1,3 +1,4 @@
+import { getRedisClient } from "../config/redis";
 import { InterviewModel } from "../models/interview.model";
 import { UserModel } from "../models/user.model";
 
@@ -157,6 +158,14 @@ const calculateRecentTrends = (interviews: any[]) => {
 
 export const getDashboardAnalyticsService = async (userId: string) => {
 
+    const redis = getRedisClient();
+    const cacheKey = `analytics:${userId}`;
+    const cachedData = await redis.get(cacheKey);
+
+    if (cachedData) {
+        return JSON.parse(cachedData);
+    }
+
     const [user, interviews] = await Promise.all([
         UserModel.findById(userId),
         InterviewModel.find({
@@ -168,7 +177,7 @@ export const getDashboardAnalyticsService = async (userId: string) => {
     if (!user)
         throw new Error("User not found");
 
-    return {
+    const analytics = {
         summary:
             calculateSummary(
                 interviews,
@@ -196,4 +205,9 @@ export const getDashboardAnalyticsService = async (userId: string) => {
             )
 
     };
+
+    // Cache the analytics data for 15 minutes
+    await redis.setEx(cacheKey, 60 * 15, JSON.stringify(analytics)); 
+
+    return analytics;
 };
