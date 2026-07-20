@@ -7,7 +7,7 @@ export function ThemeToggle() {
 
   return (
     <Button variant='outline' size="sm" onClick={toggleTheme} aria-label="Toggle theme">
-      <span className="hidden sm:inline px-1">{isDarkMode ? 'Light' : 'Dark'}</span>
+      <span className="px-1">{isDarkMode ? 'Light' : 'Dark'}</span>
     </Button>
   );
 }

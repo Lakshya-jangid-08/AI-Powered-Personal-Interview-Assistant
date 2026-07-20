@@ -31,9 +31,6 @@ export function LoginPage() {
         <Link to="/forgot-password" className="hover:text-indigo-600">Forgot password?</Link>
         <Link to="/register" className="hover:text-indigo-600">Create account</Link>
       </div>
-      <Card className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-        Demo ready: wire this to your backend JWT login endpoint.
-      </Card>
     </AuthCard>
   );
 }

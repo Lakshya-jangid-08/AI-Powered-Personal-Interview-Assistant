@@ -15,17 +15,12 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { formatDate } from '@/utils/format';
 
 const pieColors = ['#4f46e5', '#8b5cf6', '#06b6d4', '#10b981'];
-const fallbackTrend = [
-  { month: 'Jan', score: 72, interviews: 2 },
-  { month: 'Feb', score: 76, interviews: 3 },
-  { month: 'Mar', score: 81, interviews: 4 },
-  { month: 'Apr', score: 85, interviews: 5 },
-];
 
 export function DashboardPage() {
   const interviewsQuery = useInterviews();
   const analyticsQuery = useAnalytics();
-
+  console.log(analyticsQuery.data);
+  
   if (interviewsQuery.isLoading || analyticsQuery.isLoading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
@@ -40,20 +35,9 @@ export function DashboardPage() {
 
   const interviews = interviewsQuery.data ?? [];
   const analytics = analyticsQuery.data;
-  const trendData = analytics?.monthlyProgress?.length ? analytics.monthlyProgress : fallbackTrend;
-  const scoreDistribution = analytics?.scoreDistribution ?? [
-    { name: '80-100', value: 4 },
-    { name: '60-79', value: 3 },
-    { name: '40-59', value: 2 },
-    { name: 'Below 40', value: 1 },
-  ];
-  const skillRadar = analytics?.skillRadar ?? [
-    { subject: 'Communication', score: 82 },
-    { subject: 'DSA', score: 76 },
-    { subject: 'System Design', score: 69 },
-    { subject: 'Aptitude', score: 88 },
-    { subject: 'Behavioral', score: 91 },
-  ];
+  const trendData = analytics?.monthlyProgress
+  const scoreDistribution = analytics?.scoreDistribution
+  const skillRadar = analytics?.skillRadar
 
   return (
     <div className="space-y-8">
@@ -61,7 +45,7 @@ export function DashboardPage() {
         title="Dashboard"
         description="Track interview performance, monitor progress, and launch new practice sessions from one place."
         actionLabel="Create interview"
-        onAction={() => window.location.assign('/interview/create')}
+        onAction={() => window.location.assign('/interviews/create')}
       />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -92,7 +76,7 @@ export function DashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={scoreDistribution} dataKey="value" nameKey="name" innerRadius={70} outerRadius={110} paddingAngle={4}>
-                  {scoreDistribution.map((entry, index) => (
+                  {scoreDistribution?.map((entry, index) => (
                     <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
                   ))}
                 </Pie>
@@ -120,7 +104,7 @@ export function DashboardPage() {
               ))}
             </div>
           ) : (
-            <EmptyState title="No interviews yet" message="Create your first mock interview to start tracking progress." actionLabel="Create interview" onAction={() => window.location.assign('/interview/create')} />
+            <EmptyState title="No interviews yet" message="Create your first mock interview to start tracking progress." actionLabel="Create interview" onAction={() => window.location.assign('/interviews/create')} />
           )}
         </SectionCard>
 

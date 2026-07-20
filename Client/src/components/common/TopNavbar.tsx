@@ -31,8 +31,7 @@ export function TopNavbar({ onMenuClick }: TopNavbarProps) {
 
         <nav className="hidden items-center gap-2 lg:flex">
           <NavLink to="/" className={linkClass} end>Home</NavLink>
-          <NavLink to="/#features" className={linkClass}>Features</NavLink>
-          <NavLink to="/#about" className={linkClass}>About</NavLink>
+          <NavLink to="/future-feature" className={linkClass}>Future Feature</NavLink>
           {!isAuthenticated ? (
             <>
               <NavLink to="/login" className={linkClass}>Login</NavLink>
