@@ -1,8 +1,8 @@
-import { type Request, type Response } from "express";
+import { type NextFunction, type Request, type Response } from "express";
 import { testGroq } from "../services/ai.service";
 import mongoose from "mongoose";
 
-export const healthCheck = async (req: Request, res: Response) => {
+export const healthCheck = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const dbState = mongoose.connection.readyState;
         const isDBConnected = dbState === 1 ? "connected" : "disconnected";
@@ -13,15 +13,11 @@ export const healthCheck = async (req: Request, res: Response) => {
             database: isDBConnected,
         });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Health check failed",
-            error: error instanceof Error ? error.message : "Unknown error",
-        });
+        next(error);
     }
 };
 
-export const testAI = async (req: Request, res: Response) => {
+export const testAI = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await testGroq();
 
@@ -31,10 +27,6 @@ export const testAI = async (req: Request, res: Response) => {
     });
 
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "AI Error",
-    });
+    next(error);
   }
 };

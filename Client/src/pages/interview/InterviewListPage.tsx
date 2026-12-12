@@ -10,6 +10,7 @@ import { InterviewFilters } from '@/interview/InterviewFilters';
 import { InterviewCard } from '@/interview/InterviewCard';
 import { useInterviews } from '@/hooks/useInterviews';
 import { interviewApi } from '@/api/interview.api';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 const EMPTY_INTERVIEWS: never[] = [];
 
 export function InterviewListPage() {
@@ -21,6 +22,7 @@ export function InterviewListPage() {
   const deleteMutation = useMutation({
     mutationFn: interviewApi.delete,
     onSuccess: () => toast.success('Interview deleted'),
+    onError: (error) => toast.error(getErrorMessage(error)),
   });
 
   const interviews = interviewsQuery.data ?? EMPTY_INTERVIEWS;
@@ -53,7 +55,7 @@ export function InterviewListPage() {
         <>
           <div className="grid gap-5 xl:grid-cols-2">
             {paginated.map((interview) => (
-              <InterviewCard key={interview._id} interview={interview} onDelete={async (id) => { await deleteMutation.mutateAsync(id); }} />
+              <InterviewCard key={interview._id} interview={interview} onDelete={(id) => deleteMutation.mutate(id)} />
             ))}
           </div>
           <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />

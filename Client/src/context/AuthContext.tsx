@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import toast from 'react-hot-toast';
 import type { AuthCredentials, AuthResponse, ProfileUpdatePayload, RegisterPayload, User } from '@/types';
 import { authApi } from '@/api/auth.api';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 interface AuthContextValue {
   user: User | null;
@@ -11,6 +12,7 @@ interface AuthContextValue {
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
   updateProfile: (payload: ProfileUpdatePayload) => Promise<void>;
+  refreshProfile: () => Promise<void>;
   setSession: (response: AuthResponse) => void;
 }
 
@@ -20,11 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const refreshProfile = useCallback(async () => {
+    const session = await authApi.getMe();
+    setUser(session.user);
+  }, []);
+
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const session = await authApi.getMe();
-        setUser(session.user);
+        await refreshProfile();
       } catch {
         setUser(null);
       } finally {
@@ -33,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     void loadProfile();
-  }, []);
+  }, [refreshProfile]);
 
   const setSession = useCallback((response: AuthResponse) => {
     setUser(response.user);
@@ -52,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [setSession]);
 
   const logout = useCallback(() => {
-    void authApi.logout();
+    void authApi.logout().catch((error: unknown) => toast.error(getErrorMessage(error)));
     setUser(null);
     toast.success('Logged out.');
   }, []);
@@ -72,9 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       updateProfile,
+      refreshProfile,
       setSession,
     }),
-    [isLoading, login, logout, register, setSession, updateProfile, user]
+    [isLoading, login, logout, refreshProfile, register, setSession, updateProfile, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

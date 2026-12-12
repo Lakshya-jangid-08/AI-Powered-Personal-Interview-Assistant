@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 import type { ProfileUpdatePayload } from '@/types';
 import { z } from 'zod';
+import toast from 'react-hot-toast';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { useEffect } from 'react';
 
 const profileSchema = z.object({
   name: z.string().min(2),
@@ -26,9 +29,17 @@ export function ProfilePage() {
       password: '',
     },
   });
+  useEffect(()=>{
+    console.log("profile Page", user);
+  }, [user]);
+  
 
   const onSubmit = async (values: ProfileUpdatePayload) => {
-    await updateProfile(values);
+    try {
+      await updateProfile(values);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   return (

@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
 import { Card } from '@/components/ui/Card';
+import toast from 'react-hot-toast';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -16,8 +18,12 @@ export function LoginPage() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    await login(values);
-    navigate('/dashboard');
+    try {
+      await login(values);
+      navigate('/dashboard');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   return (

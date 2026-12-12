@@ -1,11 +1,12 @@
 import bcrypt from "bcrypt";
-import { type Request, type Response } from "express";
+import { type NextFunction, type Request, type Response } from "express";
 import { UserModel } from "../models/user.model";
 import { generateToken } from "../utils/genToken";
 import { cookieOptions } from "../utils/cookieOptions";
 import { getRedisClient } from "../config/redis";
+import { AppError } from "../utils/appError";
 
-export const getUser = async (req: Request, res: Response) => {
+export const getUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const redis = getRedisClient();
     const cacheKey = `user:${req.user.id}`;
@@ -23,10 +24,7 @@ export const getUser = async (req: Request, res: Response) => {
     const user = await UserModel.findById(req.user.id).select("-password");
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
+      throw new AppError(404, "User not found", "USER_NOT_FOUND");
     }
 
     // Cache the user data for 15 minutes
@@ -40,32 +38,22 @@ export const getUser = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
 
-export const registerUser = async (req: Request, res: Response) => {
+export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   const { name, password} = req.body;
   const email = req.body.email?.toLowerCase().trim();
   try {
     if (!name || !email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "All fields are required",
-      });
+      throw new AppError(400, "All fields are required", "MISSING_REQUIRED_FIELDS");
     }
 
     // Check if the user already exists
     let user = await UserModel.findOne({ email });
     if (user) {
-      return res.status(409).json({
-        success: false,
-        message: "User already exists",
-      });
+      throw new AppError(409, "User already exists", "USER_ALREADY_EXISTS");
     }
 
     // Hash the password
@@ -93,37 +81,27 @@ export const registerUser = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error("Error registering user:", error);
-    return res.status(500).json({
-        success: false,
-        message: "Internal server error",
-    });  
+    next(error);
   }
 };
 
-export const loginUser = async (req: Request, res: Response) => {
+export const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const {password} = req.body;
     const email = req.body.email?.toLowerCase().trim();
    
     if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
+      throw new AppError(400, "Email and password are required", "MISSING_CREDENTIALS");
     }
 
     const user = await UserModel.findOne({ email });
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password",
-      });
+      throw new AppError(401, "Invalid email or password", "INVALID_CREDENTIALS");
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password",
-      });
+      throw new AppError(401, "Invalid email or password", "INVALID_CREDENTIALS");
     }
 
     const token = generateToken(user._id.toString());
@@ -141,11 +119,7 @@ export const loginUser = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error("Error in user login:", error);
-    return res.status(500).json({
-        success: false,
-        message: "Internal server error",
-    });
+    next(error);
   }
 };
 
@@ -158,17 +132,16 @@ export const logOutUser = async (req: Request, res: Response) => {
   });
 };
 
-export const editUser = async (req: Request, res: Response) => {
+export const editUser = async (req: Request, res: Response, next: NextFunction) => {
   const { name, email, password} = req.body;
   try {
     
     const redis = getRedisClient();
     const cacheKey = `user:${req.user.id}`;
-    await redis.del(cacheKey); // Invalidate the cache for this user
 
     let user = await UserModel.findById(req.user.id);
     if (!user) {
-      return res.status(400).json({ message: "User not Found" });
+      throw new AppError(404, "User not found", "USER_NOT_FOUND");
     }
     let hashedPassword = user.password;
     if(password) {
@@ -179,10 +152,7 @@ export const editUser = async (req: Request, res: Response) => {
     if (email && email !== user.email) {
         const existing = await UserModel.findOne({ email });
         if (existing) {
-            return res.status(409).json({
-              success: false,
-              message: "Email already exists",
-            });
+            throw new AppError(409, "Email already exists", "EMAIL_ALREADY_EXISTS");
         }
     }
 
@@ -190,6 +160,7 @@ export const editUser = async (req: Request, res: Response) => {
     user.email = email || user.email;
     user.password = hashedPassword || user.password;
     await user.save();
+    await redis.del(cacheKey);
 
     return res.status(200).json({
       success: true,
@@ -203,10 +174,6 @@ export const editUser = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error("Error updating user:", error);
-    return res.status(500).json({
-        success: false,
-        message: "Internal server error",
-    });
+    next(error);
   }
 };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -13,14 +13,33 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { questionApi } from '@/api/question.api';
 import type { Question } from '@/types';
 import { interviewApi } from '@/api/interview.api';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { useAuth } from '@/context/AuthContext';
 
 export function InterviewSessionPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { refreshProfile } = useAuth();
   const questionsQuery = useQuery({ queryKey: ['session-questions', id], queryFn: () => questionApi.list(id as string), enabled: Boolean(id) });
-  const saveAnswerMutation = useMutation({ mutationFn: ({ questionId, answer }: { questionId: string; answer: string }) => questionApi.submitAnswer(questionId, answer) });
+  const saveAnswerMutation = useMutation({
+    mutationFn: ({ questionId, answer }: { questionId: string; answer: string }) => questionApi.submitAnswer(questionId, answer),
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
   const completeInterviewMutation = useMutation({
     mutationFn: (id: string) => interviewApi.completeInterview(id),
+    onSuccess: async () => {
+      void queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      void queryClient.invalidateQueries({ queryKey: ['interviews'] });
+      try {
+        await refreshProfile();
+      } catch (error) {
+        toast.error(getErrorMessage(error));
+      }
+      toast.success('Interview submitted for feedback');
+      navigate(`/interviews/${id}/feedback`);
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
   });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -88,11 +107,13 @@ export function InterviewSessionPage() {
   const handlePrevious = () => setCurrentIndex((value) => Math.max(value - 1, 0));
   const handleSubmitInterview = async () => {
     if (currentQuestion && currentAnswer.trim()) {
-      await saveAnswerMutation.mutateAsync({ questionId: currentQuestion._id, answer: currentAnswer });
+      try {
+        await saveAnswerMutation.mutateAsync({ questionId: currentQuestion._id, answer: currentAnswer });
+      } catch {
+        return;
+      }
     }
-    await completeInterviewMutation.mutateAsync(id!); 
-    toast.success('Interview submitted for feedback');
-    navigate(`/interviews/${id}/feedback`);
+    completeInterviewMutation.mutate(id!);
   };
 
   return (

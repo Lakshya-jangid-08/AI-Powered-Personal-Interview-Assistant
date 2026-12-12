@@ -7,6 +7,7 @@ import interviewRoutes from './routes/interview.route'
 import questionRoutes from './routes/question.route'
 import analyticsRoutes from './routes/analytics.route'
 import { apiLimiter } from "./middlewares/rateLimit.middleware";
+import { errorMiddleware } from "./middlewares/error.middleware";
 
 const app = express();
 
@@ -27,5 +28,7 @@ app.use("/api/v1/interview", interviewRoutes);
 app.use("/api/v1/question", questionRoutes);
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/analytics", analyticsRoutes);
+
+app.use(errorMiddleware);
 
 export default app;

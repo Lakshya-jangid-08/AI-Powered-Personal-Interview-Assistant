@@ -4,7 +4,7 @@ import { generateQuestionsPrompt } from "../prompts/questions/generateQuestion.p
 import { evaluateAnswerPrompt } from "../prompts/questions/evaluateAnswer.prompt";
 import { evaluateInterviewPrompt } from "../prompts/interviews/evaluateInterview.prompt";
 import { parseJson } from "../utils/parseJson";
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-20b";
 
 export const testGroq = async () => {
   const response = await groq.chat.completions.create({

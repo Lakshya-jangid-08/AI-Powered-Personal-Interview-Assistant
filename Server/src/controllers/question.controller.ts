@@ -1,17 +1,15 @@
-import { type Request, type Response } from "express";
+import { type NextFunction, type Request, type Response } from "express";
 import { QuestionModel } from "../models/question.model";
+import { AppError } from "../utils/appError";
 
-export const getQuestion = async (req: Request, res: Response) => {
+export const getQuestion = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const question = await QuestionModel.findById(
       req.params.questionId
     );
 
     if (!question) {
-      return res.status(404).json({
-        success: false,
-        message: "Question not found",
-      });
+      throw new AppError(404, "Question not found", "QUESTION_NOT_FOUND");
     }
 
     return res.status(200).json({
@@ -22,25 +20,18 @@ export const getQuestion = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
 
-export const deleteQuestion = async (req: Request, res: Response) => {
+export const deleteQuestion = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const question = await QuestionModel.findByIdAndDelete(
       req.params.questionId
     );
 
     if (!question) {
-      return res.status(404).json({
-        success: false,
-        message: "Question not found",
-      });
+      throw new AppError(404, "Question not found", "QUESTION_NOT_FOUND");
     }
 
     return res.status(200).json({
@@ -48,15 +39,11 @@ export const deleteQuestion = async (req: Request, res: Response) => {
       message: "Question deleted successfully",
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
 
-export const submitAnswer = async (req: Request, res: Response) => {
+export const submitAnswer = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { answer } = req.body;
 
@@ -64,10 +51,7 @@ export const submitAnswer = async (req: Request, res: Response) => {
       req.params.questionId
     );
     if (!question) {
-      return res.status(404).json({
-        success: false,
-        message: "Question not found",
-      });
+      throw new AppError(404, "Question not found", "QUESTION_NOT_FOUND");
     }
     
     question.userAnswer = answer;
@@ -82,10 +66,6 @@ export const submitAnswer = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };

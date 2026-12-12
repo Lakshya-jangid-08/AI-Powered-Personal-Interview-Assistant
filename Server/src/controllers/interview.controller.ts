@@ -1,12 +1,15 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { InterviewModel } from "../models/interview.model";
 import { QuestionModel } from "../models/question.model";
 import { evaluateCompletedInterview, generateInterviewQuestions } from "../services/ai.service";
 import { UserModel } from "../models/user.model";
 import { calculateCategoryScores } from "../utils/calculateCategoryScores";
 import { getRatingChange } from "../utils/rating";
+import { AppError } from "../utils/appError";
+import { invalidateDashboardAnalyticsCache } from "../services/analytics.service";
+import { getRedisClient } from "../config/redis";
 
-export const createInterview = async (req: Request, res: Response) => {
+export const createInterview = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const {
       title,
@@ -18,10 +21,7 @@ export const createInterview = async (req: Request, res: Response) => {
     } = req.body;
 
     if(!title || !role || !interviewType || !difficulty) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing required fields.",
-      });
+      throw new AppError(400, "Missing required fields.", "MISSING_REQUIRED_FIELDS");
     }
 
     const interview = await InterviewModel.create({
@@ -43,15 +43,11 @@ export const createInterview = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-    });
+    next(error);
   }
 };
 
-export const getAllInterviews = async (req: Request, res: Response) => {
+export const getAllInterviews = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const interviews = await InterviewModel.find({
       userId: req.user.id,
@@ -65,15 +61,11 @@ export const getAllInterviews = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-    });
+    next(error);
   }
 };
 
-export const getInterview = async (req: Request, res: Response) => {
+export const getInterview = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const interview = await InterviewModel.findOne({
       _id: req.params.id,
@@ -81,10 +73,7 @@ export const getInterview = async (req: Request, res: Response) => {
     });
 
     if (!interview) {
-      return res.status(404).json({
-        success: false,
-        message: "Interview not found.",
-      });
+      throw new AppError(404, "Interview not found.", "INTERVIEW_NOT_FOUND");
     }
 
     return res.status(200).json({
@@ -95,15 +84,11 @@ export const getInterview = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-    });
+    next(error);
   }
 };
 
-export const deleteInterview = async (req: Request, res: Response) => {
+export const deleteInterview = async (req: Request, res: Response, next: NextFunction) => {
   try {
     await QuestionModel.deleteMany({
         interviewId: req.params.id,
@@ -114,26 +99,21 @@ export const deleteInterview = async (req: Request, res: Response) => {
     });
 
     if (!interview) {
-      return res.status(404).json({
-        success: false,
-        message: "Interview not found.",
-      });
+      throw new AppError(404, "Interview not found.", "INTERVIEW_NOT_FOUND");
     }
+
+    await invalidateDashboardAnalyticsCache(req.user.id);
 
     return res.status(200).json({
       success: true,
       message: "Interview deleted successfully.",
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-    });
+    next(error);
   }
 };
 
-export const generateQuestions = async (req: Request, res: Response) => {
+export const generateQuestions = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id: userId } = req.user;
     const { interviewId } = req.params;
@@ -144,20 +124,14 @@ export const generateQuestions = async (req: Request, res: Response) => {
     });
 
     if (!interview) {
-      return res.status(404).json({
-        success: false,
-        message: "Interview not found",
-      });
+      throw new AppError(404, "Interview not found", "INTERVIEW_NOT_FOUND");
     }
     const existingQuestions = await QuestionModel.countDocuments({
       interviewId,
     });
     
     if (existingQuestions > 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Questions already generated",
-      });
+      throw new AppError(400, "Questions already generated", "QUESTIONS_ALREADY_GENERATED");
     }
     
     const generatedQuestions = await generateInterviewQuestions({
@@ -188,15 +162,11 @@ export const generateQuestions = async (req: Request, res: Response) => {
       }
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
 
-export const getInterviewQuestions = async (req: Request, res: Response) => {
+export const getInterviewQuestions = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { interviewId } = req.params;
 
@@ -214,15 +184,11 @@ export const getInterviewQuestions = async (req: Request, res: Response) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
 
-export const completeInterview = async (req: Request, res: Response) => {
+export const completeInterview = async (req: Request, res: Response, next : NextFunction) => {
   try {
     const { interviewId } = req.params;
     const interview = await InterviewModel.findOne({
@@ -230,10 +196,11 @@ export const completeInterview = async (req: Request, res: Response) => {
       userId: req.user.id,
     });
     if(!interview) {
-      return res.status(404).json({
-        success: false,
-        message: "Interview not found",
-      });
+      throw new AppError(
+        404,
+        "interview not found",
+        "INTERVIEW_NOT_FOUND" 
+      )
     }
     
     const questions = await QuestionModel.find({
@@ -243,10 +210,11 @@ export const completeInterview = async (req: Request, res: Response) => {
     // check all questions are answered
     const unansweredQuestions = questions.filter(q => !q.isAnswered && !q.skipped);
     if(unansweredQuestions.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: "All questions must be answered or skipped before completing the interview",
-      });
+      throw  new AppError(
+        400,
+        "All questions must be answered or skipped before completing the interview",
+        "ALL_QUESTIONS_MUST_BE_ANSWERED"
+      )
     }
     const evaluation = await evaluateCompletedInterview({
         role: interview.role,
@@ -280,10 +248,11 @@ export const completeInterview = async (req: Request, res: Response) => {
     }
     
     if (!evaluation?.overallSummary) {
-      return res.status(500).json({
-        success: false,
-        message: "AI failed to generate interview summary.",
-      });
+      throw new AppError (
+        500,
+        "AI failed to generate interview summary.",
+        "AI_FAILED_TO_GENERATE"
+      )
     }
 
     const summary = evaluation.overallSummary;
@@ -321,8 +290,10 @@ export const completeInterview = async (req: Request, res: Response) => {
         rating: ratingChange,
       },
     });
+    await getRedisClient().del(`user:${req.user.id}`);
 
     await interview.save();
+    await invalidateDashboardAnalyticsCache(req.user.id);
 
     return res.status(200).json({
       success: true,
@@ -333,37 +304,30 @@ export const completeInterview = async (req: Request, res: Response) => {
     });
 
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error)
   }
 };
 
-export const getInterviewFeedback = async (req : Request, res : Response) => {
+export const getInterviewFeedback = async (req : Request, res : Response, next : NextFunction) => {
     try {
       const { interviewId } = req.params;
       const interview = await InterviewModel.findOne({interviewId});
 
       if(!interview) {
-        return res.status(404).json({
-          success : false,
-          message : "Doesnot find interview"
-        });
+        throw new AppError(
+          404,
+          "interview not found",
+          "INTERVIEW_NOT_FOUND" 
+        )
       }
 
-      return res.send(200).json({
+      return res.status(200).json({
         success : true,
         message : "succefully fetch",
         interview
       })
 
-    } catch (err) {
-      console.log(err);
-      return res.send(500).json({
-        success : false,
-        message : "Internal server error"
-      })
+    } catch (error) {
+      next(error)
     }
 };

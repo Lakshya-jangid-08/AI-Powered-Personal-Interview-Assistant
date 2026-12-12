@@ -40,18 +40,24 @@ export function InterviewCard({ interview, onDelete }: InterviewCardProps) {
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link to={`/interviews/${interview._id}`}>
+          <Link 
+            to={`/interviews/${interview._id}`}
+            className="!border-cyan-500 !text-cyan-600 hover:!bg-blue-50"
+          >
             <Eye className="h-4 w-4" />
             Open
           </Link>
         </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link to={`/interviews/${interview._id}/session`}>
+       <Button asChild variant="outline" size="sm">
+          <Link
+            to={`/interviews/${interview._id}/session`}
+            className="!border-emerald-500 !text-emerald-600 hover:!bg-blue-50"
+          >
             <PlayCircle className="h-4 w-4" />
             Continue
           </Link>
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => onDelete?.(interview._id)}>
+        <Button variant="outline" size="sm" className='!border-red-500 !text-red-500 hover:!bg-blue-50' onClick={() => onDelete?.(interview._id)}>
           <Trash2 className="h-4 w-4" />
           Delete
         </Button>

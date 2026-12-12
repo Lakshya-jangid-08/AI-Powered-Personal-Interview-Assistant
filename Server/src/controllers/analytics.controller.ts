@@ -1,7 +1,8 @@
-import { Request, Response } from "express";    
+import { NextFunction, Request, Response } from "express";
 import { getDashboardAnalyticsService } from "../services/analytics.service";
+import { AppError } from "../utils/appError";
 
-export const getDashboardAnalytics = async(req: Request, res: Response) => {
+export const getDashboardAnalytics = async(req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.user.id;
         const analytics = await getDashboardAnalyticsService(userId);
@@ -11,10 +12,6 @@ export const getDashboardAnalytics = async(req: Request, res: Response) => {
             data:analytics
         });
     } catch (error) {
-        console.error("Error fetching dashboard analytics:", error);
-        res.status(500).json({
-            success:false,
-            message:"Failed to fetch dashboard analytics"
-        });
+        next(error);
     }
 }

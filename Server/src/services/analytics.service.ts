@@ -1,6 +1,7 @@
 import { getRedisClient } from "../config/redis";
 import { InterviewModel } from "../models/interview.model";
 import { UserModel } from "../models/user.model";
+import { AppError } from "../utils/appError";
 
 const calculateSummary = (interviews: any[], user: any ) => {
     const completed = interviews.filter(
@@ -156,6 +157,11 @@ const calculateRecentTrends = (interviews: any[]) => {
 
 };
 
+export const invalidateDashboardAnalyticsCache = async (userId: string) => {
+    const redis = getRedisClient();
+    await redis.del(`analytics:${userId}`);
+};
+
 export const getDashboardAnalyticsService = async (userId: string) => {
 
     const redis = getRedisClient();
@@ -175,7 +181,7 @@ export const getDashboardAnalyticsService = async (userId: string) => {
     ]);
 
     if (!user)
-        throw new Error("User not found");
+        throw new AppError(404, "User not found", "USER_NOT_FOUND");
 
     const analytics = {
         summary:

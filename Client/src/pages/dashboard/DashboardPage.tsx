@@ -13,13 +13,13 @@ import { SectionCard } from '@/components/common/SectionCard';
 import { ChartCard } from '@/components/common/ChartCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { formatDate } from '@/utils/format';
+import { useEffect, useState } from 'react';
 
 const pieColors = ['#4f46e5', '#8b5cf6', '#06b6d4', '#10b981'];
 
 export function DashboardPage() {
   const interviewsQuery = useInterviews();
   const analyticsQuery = useAnalytics();
-  console.log(analyticsQuery.data);
   
   if (interviewsQuery.isLoading || analyticsQuery.isLoading) {
     return (
@@ -28,29 +28,63 @@ export function DashboardPage() {
       </div>
     );
   }
-
+  
+  // Error state
   if (interviewsQuery.isError || analyticsQuery.isError) {
-    return <ErrorState message={interviewsQuery.error?.message ?? analyticsQuery.error?.message ?? 'Unable to load dashboard.'} />;
+    return (
+      <ErrorState
+        message={
+          interviewsQuery.error?.message ??
+          analyticsQuery.error?.message ??
+          'Unable to load dashboard.'
+        }
+      />
+    );
   }
+
+  
+  // const [interviews, setInterviews] = useState([]);
+  // const [analytics, setAnalytics] = useState({});
+  // const [trendData, setTrendData] = useState(0);
+  // const [scoreDistribution, setScoreDistribution] = useState();
+  // const [skillRadar, setSkillRadar] = useState();
+  
 
   const interviews = interviewsQuery.data ?? [];
   const analytics = analyticsQuery.data;
   const trendData = analytics?.monthlyProgress
   const scoreDistribution = analytics?.scoreDistribution
   const skillRadar = analytics?.skillRadar
+  
+  console.log("interviews " , interviews);
+  console.log("analytics ", analytics);
+  
+    
 
+  // useEffect(() => {
+  //   if(interviewsQuery.data) {
+  //     setInterviews(interviewsQuery.data);
+  //   }
+  //   setAnalytics(analyticsQuery.data);
+  //   if(analytics.monthlyProgress)
+  //     setTrendData(analytics.monthlyProgress);
+  //   if(analytics.scoreDistribution)
+  //     setScoreDistribution(analytics.scoreDistribution)
+  //   if(analytics.skillRadar)
+  //     setSkillRadar(analytics.skillRadar)
+  // }, [interviewsQuery])
   return (
     <div className="space-y-8">
       <PageHeader
         title="Dashboard"
         description="Track interview performance, monitor progress, and launch new practice sessions from one place."
         actionLabel="Create interview"
-        onAction={() => window.location.assign('/interviews/create')}
+        onAction={() => window.location.assign('/interview/create')}
       />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Average Score" value={`${analytics?.summary.averageScore ?? 84}%`} change="+6% from last month" icon={<TrendingUp className="h-5 w-5" />} tone="indigo" />
-        <StatCard label="Interview Count" value={analytics?.summary.interviewCount ?? interviews.length} change="+3 interviews" icon={<BriefcaseBusiness className="h-5 w-5" />} tone="emerald" />
+        <StatCard label="Average Score" value={`${analytics?.summary.averageScore ?? 84}%`} change="increased" icon={<TrendingUp className="h-5 w-5" />} tone="indigo" />
+        <StatCard label="Interview Count" value={analytics?.summary.interviewCount ?? interviews.length} icon={<BriefcaseBusiness className="h-5 w-5" />} tone="emerald" />
         <StatCard label="Active Streak" value={`${analytics?.summary.activeStreak ?? 12} days`} change="Keep the momentum going" icon={<CalendarClock className="h-5 w-5" />} tone="amber" />
         <StatCard label="Questions Answered" value={analytics?.summary.totalQuestionsAnswered ?? 128} change="Across recent sessions" icon={<BrainCircuit className="h-5 w-5" />} tone="rose" />
       </div>

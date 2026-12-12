@@ -6,6 +6,8 @@ import { registerSchema, type RegisterFormValues } from '@/auth/schemas';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
+import toast from 'react-hot-toast';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -15,8 +17,12 @@ export function RegisterPage() {
   });
 
   const onSubmit = async (values: RegisterFormValues) => {
-    await createAccount(values);
-    navigate('/dashboard');
+    try {
+      await createAccount(values);
+      navigate('/dashboard');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   return (

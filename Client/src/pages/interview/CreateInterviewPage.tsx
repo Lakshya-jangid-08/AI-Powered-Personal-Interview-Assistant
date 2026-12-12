@@ -10,6 +10,9 @@ import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { interviewApi } from '@/api/interview.api';
 import { createInterviewSchema, type CreateInterviewFormValues } from '@/interview/schemas';
+import { AnimatedPlaceholderInput } from '@/components/ui/AnimatedPlaceholderInput';
+import { interviewPlaceholders } from '@/constants/interviewPlaceholder';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 export function CreateInterviewPage() {
   const navigate = useNavigate();
@@ -19,6 +22,7 @@ export function CreateInterviewPage() {
       toast.success('Interview created successfully');
       navigate(`/interviews/${interview._id}`);
     },
+    onError: (error) => toast.error(getErrorMessage(error)),
   });
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<CreateInterviewFormValues>({
@@ -41,8 +45,20 @@ export function CreateInterviewPage() {
       <PageHeader title="Create Interview" description="Set up a tailored mock interview session with a clean production form." />
       <Card className="mx-auto max-w-4xl">
         <form className="grid gap-5 md:grid-cols-2" onSubmit={handleSubmit(onSubmit)}>
-          <Input label="Interview Title" placeholder="Frontend System Design" {...register('title')} error={errors.title?.message} />
-          <Input label="Role" placeholder="Frontend Engineer" {...register('role')} error={errors.role?.message} />
+          <AnimatedPlaceholderInput
+            label="Interview Title"
+            name="title"
+            suggestions={interviewPlaceholders.titles}
+            register={register}
+            error={errors.title}
+          />
+          <AnimatedPlaceholderInput
+            label='Role'
+            name='role'
+            suggestions={interviewPlaceholders.roles}
+            register={register}
+            error={errors.role}
+          />
           <Select label="Interview Type" {...register('interviewType')} error={errors.interviewType?.message}>
             <option value="DSA">DSA</option>
             <option value="Core">Core</option>

@@ -1,4 +1,5 @@
 import rateLimit from "express-rate-limit";
+import { AppError } from "../utils/appError";
 
 const createLimiter = ( windowMs: number, max: number, message: string) =>
   rateLimit({
@@ -6,9 +7,8 @@ const createLimiter = ( windowMs: number, max: number, message: string) =>
     max,
     standardHeaders: true,
     legacyHeaders: false,
-    message: {
-      success: false,
-      message,
+    handler: (_req, _res, next) => {
+      next(new AppError(429, message, "RATE_LIMIT_EXCEEDED"));
     },
   });
 

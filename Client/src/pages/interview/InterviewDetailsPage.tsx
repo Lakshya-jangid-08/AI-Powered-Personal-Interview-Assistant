@@ -11,15 +11,17 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { useInterview } from '@/hooks/useInterview';
 import { interviewApi } from '@/api/interview.api';
 import { StatusPill } from '@/components/common/StatusPill';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 export function InterviewDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const interviewQuery = useInterview(id);
-  const generateMutation = useMutation({ mutationFn: () => interviewApi.generateQuestions(id as string), onSuccess: () => toast.success('Questions generated') });
-  const deleteMutation = useMutation({ mutationFn: () => interviewApi.delete(id as string), onSuccess: () => { toast.success('Interview deleted'); navigate('/interviews'); } });
-
+  const generateMutation = useMutation({ mutationFn: () => interviewApi.generateQuestions(id as string), onSuccess: () => toast.success('Questions generated'), onError: (error) => toast.error(getErrorMessage(error)) });
+  const deleteMutation = useMutation({ mutationFn: () => interviewApi.delete(id as string), onSuccess: () => { toast.success('Interview deleted'); navigate('/interviews'); }, onError: (error) => toast.error(getErrorMessage(error)) });
+  
   const interview = interviewQuery.data;
+  console.log(interview);
   const questionCount = useMemo(() => interview?.questions?.length ?? interview?.totalQuestions ?? 0, [interview]);
 
   if (interviewQuery.isLoading) {
